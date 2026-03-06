@@ -1,14 +1,5 @@
 import { v2 as cloudinary } from "cloudinary";
 import productModel from "../models/Product.js";
-import fs from 'fs';
-import path from 'path';
-
-const logFile = path.resolve('debug.log');
-const log = (msg) => {
-    const timestamp = new Date().toISOString();
-    fs.appendFileSync(logFile, `[${timestamp}] ${msg}\n`);
-    console.log(msg);
-};
 
 // function for add product
 const addProduct = async (req, res) => {
@@ -25,7 +16,10 @@ const addProduct = async (req, res) => {
         let imagesUrl = await Promise.all(
             images.map(async (item) => {
                 try {
-                    let result = await cloudinary.uploader.upload(item.path, { resource_type: 'image' });
+                    // Convert buffer to base64 Data URI
+                    const b64 = Buffer.from(item.buffer).toString('base64');
+                    let dataURI = "data:" + item.mimetype + ";base64," + b64;
+                    let result = await cloudinary.uploader.upload(dataURI, { resource_type: 'image' });
                     return result.secure_url;
                 } catch (cloudinaryError) {
                     console.error("❌ CLOUDINARY UPLOAD ERROR:", cloudinaryError);
